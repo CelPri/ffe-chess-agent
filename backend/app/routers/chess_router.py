@@ -7,10 +7,9 @@ router = APIRouter(prefix="/api/v1", tags=["Chess"])
 
 @router.get("/moves/{fen:path}")
 async def get_moves(fen: str):
-    """
-    Retourne les coups théoriques pour une position FEN.
-    Si aucun coup théorique n'est trouvé, appelle Stockfish.
-    """
+    
+    # Retourne les coups théoriques pour une position FEN. Si aucun coup théorique n'est trouvé, appelle Stockfish.
+
     if not fen or len(fen.strip()) == 0:
         raise HTTPException(status_code=400, detail="FEN manquant")
 
