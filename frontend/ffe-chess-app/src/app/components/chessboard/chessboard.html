@@ -1,0 +1,90 @@
+<div class="chess-container">
+
+  <header class="header">
+    <h1>♟️ FFE Chess Agent</h1>
+    <p>Agent IA pour l'apprentissage des ouvertures</p>
+  </header>
+
+  <div class="main-content">
+
+    <!-- Échiquier -->
+    <div class="board-section">
+
+      <div class="board-wrapper">
+
+        <!-- Coordonnées verticales -->
+        <div class="rank-labels">
+          <span *ngFor="let r of [8,7,6,5,4,3,2,1]">{{ r }}</span>
+        </div>
+
+        <!-- Échiquier -->
+        <div class="board">
+          <div class="rangee" *ngFor="let rangee of echiquier">
+            <div
+              class="case"
+              *ngFor="let case of rangee"
+              [class.claire]="case.isLight"
+              [class.sombre]="!case.isLight"
+              [class.selectionnee]="case.isSelected"
+              [class.coup-legal]="case.isCoupLegal"
+              draggable="true"
+              (dragstart)="onDragStart($event, case.square)"
+              (dragover)="onDragOver($event)"
+              (drop)="onDrop($event, case.square)">
+              <span class="piece">{{ getPieceSymbol(case.piece) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coordonnées horizontales -->
+        <div class="file-labels">
+          <span *ngFor="let f of ['a','b','c','d','e','f','g','h']">{{ f }}</span>
+        </div>
+
+      </div>
+
+      <button class="btn-reset" (click)="nouvellePartie()">🔄 Nouvelle partie</button>
+    </div>
+
+    <!-- Panneau d'informations -->
+    <div class="info-section">
+
+      <div class="card" *ngIf="evaluation">
+        <h3>📊 Évaluation</h3>
+        <p class="explanation">{{ evaluation.explanation }}</p>
+        <p class="best-move" *ngIf="evaluation.best_move">
+          Meilleur coup : <strong>{{ evaluation.best_move }}</strong>
+        </p>
+      </div>
+
+    <div class="card">
+    <h3>📚 Coups théoriques</h3>
+    <div *ngIf="!loading && moves.length === 0 && !evaluation" class="empty">
+    ⏳ Chargement...
+    </div>
+    <div *ngIf="loading" class="loading">⏳ Analyse en cours...</div>
+    <div *ngIf="!loading && moves.length === 0 && evaluation" class="empty">Position hors théorie</div>
+    <div class="moves-list" *ngIf="!loading && moves.length > 0">
+        <div class="move-item" *ngFor="let move of moves | slice:0:5">
+        <span class="move-name">{{ move.move }}</span>
+        <span class="move-stats">{{ move.games_played | number }} parties</span>
+        </div>
+    </div>
+    </div>
+
+      <div class="card" *ngIf="videos.length > 0">
+        <h3>🎬 Vidéos explicatives</h3>
+        <div class="video-item" *ngFor="let video of videos">
+          <a [href]="video.url" target="_blank">
+            <img [src]="video.thumbnail" [alt]="video.title">
+            <div class="video-info">
+              <p class="video-title">{{ video.title }}</p>
+              <p class="video-channel">{{ video.channel }}</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -7,6 +7,7 @@ STOCKFISH_PATH = "/usr/games/stockfish"
 # fonction principale : analyse une position FEN
 def evaluate_position(fen: str) -> dict:
 
+
     try:
         # lancement du moteur Stockfish
         # depth = profondeur de calcul (plus haut = plus précis mais plus lent)
