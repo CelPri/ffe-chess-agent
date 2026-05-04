@@ -14,6 +14,14 @@ services:
       - milvus
       - mongodb
 
+  frontend:
+    build: ./frontend/ffe-chess-app
+    container_name: ffe_frontend
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
   milvus:
     image: milvusdb/milvus:v2.4.0
     container_name: ffe_milvus
