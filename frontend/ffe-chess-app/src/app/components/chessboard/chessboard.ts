@@ -127,18 +127,20 @@ analyserPosition() {
   this.moves = [];
   this.evaluation = null;
   const fen = this.chess.fen();
-  console.log('analyse appelée avec FEN:', fen);
 
   this.chessService.getMoves(fen).subscribe({
     next: (data) => {
       this.moves = data.moves || [];
       this.loading = false;
-      this.cdr.detectChanges(); 
+      this.cdr.detectChanges();
 
       if (data.theoretical && data.moves.length > 0) {
         const premierCoup = data.moves[0].move;
         this.chessService.getVideos(premierCoup).subscribe({
-          next: (videoData) => this.videos = videoData.videos || [],
+          next: (videoData) => {
+            this.videos = videoData.videos || [];
+            this.cdr.detectChanges();
+          },
           error: () => this.videos = []
         });
       } else {
@@ -148,11 +150,15 @@ analyserPosition() {
     error: () => {
       this.loading = false;
       this.moves = [];
+      this.cdr.detectChanges();
     }
   });
 
   this.chessService.evaluatePosition(fen).subscribe({
-    next: (data) => this.evaluation = data,
+    next: (data) => {
+      this.evaluation = data.stockfish_fallback || null;
+      this.cdr.detectChanges();
+    },
     error: () => this.evaluation = null
   });
 }
