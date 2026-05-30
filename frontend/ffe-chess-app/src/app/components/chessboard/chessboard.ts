@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Chess, Square } from 'chess.js';
 import { ChessService } from '../../services/chess';
+import { FormsModule } from '@angular/forms';
 
 interface CaseEchiquier {
   square: Square;
@@ -14,7 +15,7 @@ interface CaseEchiquier {
 @Component({
   selector: 'app-chessboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,FormsModule],
   templateUrl: './chessboard.html',
   styleUrl: './chessboard.scss'
 })
@@ -29,7 +30,11 @@ export class ChessboardComponent implements OnInit {
   moves: any[] = [];
   evaluation: any = null;
   videos: any[] = [];
+  ragContext: any[] = [];
   loading = false;
+  searchQuery: string = '';
+  searchResults: any[] = [];
+  searchLoading: boolean = false;
 
   pieceUnicode: Record<string, string> = {
     wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙',
@@ -110,7 +115,24 @@ export class ChessboardComponent implements OnInit {
       this.mettreAJourEchiquier();
     }
   }
+  rechercherContexte(query: string) {
+  if (!query || query.trim().length === 0) return;
+  this.searchLoading = true;
+  this.searchResults = [];
 
+  this.chessService.searchOpening(query).subscribe({
+    next: (data) => {
+      this.searchResults = data.results || [];
+      this.searchLoading = false;
+      this.cdr.detectChanges();
+    },
+    error: () => {
+      this.searchLoading = false;
+      this.searchResults = [];
+      this.cdr.detectChanges();
+    }
+  });
+}
   nouvellePartie() {
     this.chess.reset();
     this.caseSelectionnee = null;
@@ -118,6 +140,7 @@ export class ChessboardComponent implements OnInit {
     this.moves = [];
     this.evaluation = null;
     this.videos = [];
+    this.ragContext = [];
     this.mettreAJourEchiquier();
     this.analyserPosition();
   }
@@ -131,6 +154,19 @@ analyserPosition() {
   this.chessService.getMoves(fen).subscribe({
     next: (data) => {
       this.moves = data.moves || [];
+      if (this.moves.length > 0) {
+        const openingQuery = this.moves[0].opening || this.moves[0].move;
+
+        this.chessService.searchOpening(openingQuery).subscribe({
+          next: (ragData) => {
+            this.ragContext = ragData.results || ragData || [];
+            this.cdr.detectChanges();
+          },
+          error: () => {
+            this.ragContext = [];
+          }
+        });
+      }
       this.loading = false;
       this.cdr.detectChanges();
 
@@ -156,7 +192,7 @@ analyserPosition() {
 
   this.chessService.evaluatePosition(fen).subscribe({
     next: (data) => {
-      this.evaluation = data.stockfish_fallback || null;
+      this.evaluation = data.stockfish_fallback || data || null;
       this.cdr.detectChanges();
     },
     error: () => this.evaluation = null

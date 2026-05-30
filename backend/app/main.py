@@ -26,6 +26,6 @@ app.include_router(video_router)
 @app.get("/api/v1/healthcheck")
 def healthcheck():
     return JSONResponse(
-        content={"status": "ok", "message": "FFE Chess Agent is running 🎉"},
+        content={"status": "ok", "message": "FFE Chess Agent is running"},
         media_type="application/json; charset=utf-8"
     )
